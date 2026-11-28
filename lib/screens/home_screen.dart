@@ -171,8 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              '• الخصوصية الكاملة: التطبيق لا يجمع أي بيانات شخصية ولا يمكنه قراءة أو الوصول إلى محادثاتك أو ملفاتك.
-'
+              '• الخصوصية الكاملة: التطبيق لا يجمع أي بيانات شخصية ولا يمكنه قراءة أو الوصول إلى محادثاتك أو ملفاتك.\n'
               '• اتصال مباشر: يتم تمرير إعدادات البروكسي مباشرة إلى تطبيق تيليجرام الرسمي.',
               style: TextStyle(fontSize: 13.5, height: 1.7, color: Colors.white70),
             ),
@@ -382,8 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 18),
                               child: Text(
-                                'اتصال سريع
-بأفضل سيرفر',
+                                'اتصال سريع\nبأفضل سيرفر',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.white,
