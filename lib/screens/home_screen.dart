@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/proxy_server.dart';
 import '../services/proxy_service.dart';
@@ -23,6 +25,8 @@ class _HomeScreenState extends State<HomeScreen> {
   static const Color _telegramBlue = Color(0xFF24A1DE);
   static const Color _bgDark = Color(0xFF0A101D);
   static const Color _cardDark = Color(0xFF121C30);
+  static final Uri _telegramSupportUri = Uri.parse('https://t.me/iq89ss');
+  static final Uri _whatsappSupportUri = Uri.parse('https://wa.me/989958140863');
 
   @override
   void initState() {
@@ -190,6 +194,92 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _showLiveSupportSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _cardDark,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.support_agent_rounded, color: _telegramBlue, size: 28),
+                  SizedBox(width: 10),
+                  Text(
+                    'الدعم الفني المباشر',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'اختر وسيلة التواصل المناسبة لك.',
+                style: TextStyle(color: Colors.white70, fontSize: 14),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _telegramBlue,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _launchSupportLink(_telegramSupportUri);
+                  },
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('تواصل عبر تيليكرام'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF25D366),
+                    foregroundColor: Colors.black87,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _launchSupportLink(_whatsappSupportUri);
+                  },
+                  icon: const Icon(Icons.chat_rounded),
+                  label: const Text('تواصل عبر واتساب'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _launchSupportLink(Uri uri) async {
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!mounted) return;
+      if (!launched) {
+        _showSnack('تعذر فتح رابط الدعم. حاول مرة أخرى.');
+      }
+    } on PlatformException {
+      if (mounted) {
+        _showSnack('تعذر فتح رابط الدعم. حاول مرة أخرى.');
+      }
+    }
+  }
+
   void _shareApp() {
     Share.share(
       'تطبيق سلام بروكسي — لفتح وتجاوز حظر تيليجرام بضغطة زر عبر بروكسيات MTProto الرسمية والسريعة!',
@@ -239,12 +329,20 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: _telegramBlue.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.send_rounded, color: _telegramBlue, size: 22),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: Image.asset(
+                  'assets/logo.png',
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
             const SizedBox(width: 10),
             const Text(
@@ -531,6 +629,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
               ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _showLiveSupportSheet,
+                    icon: const Icon(Icons.support_agent_rounded),
+                    label: const Text('الدعم المباشر'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _telegramBlue,
+                      side: BorderSide(color: _telegramBlue.withValues(alpha: 0.5)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
