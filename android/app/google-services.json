@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "672783259441",
+    "project_id": "salam-53481",
+    "storage_bucket": "salam-53481.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:672783259441:android:34373d33d4dc6c01d20210",
+        "android_client_info": {
+          "package_name": "com.salam.mtproto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjKWjo8TH6zJoTP6MwDCJJNuh5s46NQYI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

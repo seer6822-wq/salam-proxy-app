@@ -1,0 +1,81 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android project if needed
+        if: ${{ hashFiles('android/gradlew') == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          backup_dir="$(mktemp -d)"
+          trap 'rm -rf "$backup_dir"' EXIT
+
+          mkdir -p "$backup_dir/android/app/src/main"
+          cp android/app/src/main/AndroidManifest.xml \
+            "$backup_dir/android/app/src/main/AndroidManifest.xml"
+
+          if [[ -f android/app/google-services.json ]]; then
+            mkdir -p "$backup_dir/android/app"
+            cp android/app/google-services.json \
+              "$backup_dir/android/app/google-services.json"
+          fi
+
+          find android -type f \
+            \( -name '*.gradle' -o -name '*.gradle.kts' -o -name 'gradle.properties' \
+            -o -name 'gradle-wrapper.properties' -o -name 'libs.versions.toml' \) \
+            -print0 > "$backup_dir/gradle-files.list"
+          if [[ -s "$backup_dir/gradle-files.list" ]]; then
+            tar --null -T "$backup_dir/gradle-files.list" -cf "$backup_dir/gradle-files.tar"
+          fi
+
+          flutter create --platforms=android .
+
+          cp "$backup_dir/android/app/src/main/AndroidManifest.xml" \
+            android/app/src/main/AndroidManifest.xml
+          if [[ -f "$backup_dir/android/app/google-services.json" ]]; then
+            cp "$backup_dir/android/app/google-services.json" \
+              android/app/google-services.json
+          fi
+          if [[ -f "$backup_dir/gradle-files.tar" ]]; then
+            tar -xf "$backup_dir/gradle-files.tar" -C .
+          fi
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: salam-proxy-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
